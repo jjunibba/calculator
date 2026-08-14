@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>계산기</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@500;700;800&display=swap');
+
+  :root{
+    --body-case: #2b2b2e;
+    --body-case-dark: #1f1f22;
+    --screen-bg: #cfe0bd;
+    --screen-shadow: #8fa579;
+    --key-num: #3a3a3f;
+    --key-num-text: #f1f1ee;
+    --key-op: #e8a23d;
+    --key-op-text: #2b2101;
+    --key-fn: #565660;
+    --key-fn-text: #f1f1ee;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: radial-gradient(circle at 30% 20%, #3a3a40, #17171a 75%);
+    font-family: 'Manrope', sans-serif;
+    padding: 24px;
+  }
+
+  .device{
+    width: 320px;
+    background: linear-gradient(160deg, var(--body-case), var(--body-case-dark));
+    border-radius: 28px;
+    padding: 22px 18px 26px;
+    box-shadow:
+      0 30px 60px -20px rgba(0,0,0,0.7),
+      inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+
+  .brand{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding: 2px 6px 14px;
+    color:#9a9aa2;
+  }
+  .brand .name{
+    font-weight:800;
+    letter-spacing:0.14em;
+    font-size:12px;
+    color:#d7d7dc;
+  }
+  .brand .model{
+    font-family:'DM Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.08em;
+  }
+
+  .screen{
+    background: linear-gradient(180deg, var(--screen-bg), #bcd0a3);
+    border-radius: 12px;
+    padding: 18px 16px 14px;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.35), inset 0 -1px 0 rgba(255,255,255,0.3);
+    margin-bottom: 18px;
+    position: relative;
+    overflow:hidden;
+  }
+  .screen::after{
+    content:"";
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(180deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+  }
+
+  #expression{
+    font-family:'DM Mono', monospace;
+    font-size:13px;
+    color: #4c5a3f;
+    min-height: 16px;
+    text-align:right;
+    letter-spacing:0.02em;
+    white-space:nowrap;
+    overflow:hidden;
+  }
+
+  #result{
+    font-family:'DM Mono', monospace;
+    font-size:36px;
+    font-weight:500;
+    color: #22300f;
+    text-align:right;
+    letter-spacing:0.01em;
+    margin-top:4px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.35);
+  }
+
+  .pad{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  button{
+    border:none;
+    border-radius: 12px;
+    font-family:'Manrope', sans-serif;
+    font-size:17px;
+    font-weight:700;
+    padding: 16px 0;
+    cursor:pointer;
+    background: var(--key-num);
+    color: var(--key-num-text);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: transform 0.05s ease, box-shadow 0.05s ease;
+  }
+  button:active{
+    transform: translateY(3px);
+    box-shadow: 0 0px 0 rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  button:focus-visible{
+    outline: 2px solid #e8a23d;
+    outline-offset: 2px;
+  }
+
+  button.op{ background: var(--key-op); color: var(--key-op-text); }
+  button.fn{ background: var(--key-fn); color: var(--key-fn-text); font-size:15px; }
+  button.zero{ grid-column: span 2; }
+  button.eq{ background: #7fa36b; color:#12220a; }
+
+  @media (max-width:380px){
+    .device{ width: 92vw; }
+  }
+</style>
+</head>
+<body>
+
+<div class="device">
+  <div class="brand">
+    <span class="name">CALC · 86</span>
+    <span class="model">MODEL DM-1</span>
+  </div>
+
+  <div class="screen">
+    <div id="expression">&nbsp;</div>
+    <div id="result">0</div>
+  </div>
+
+  <div class="pad">
+    <button class="fn" onclick="clearAll()">AC</button>
+    <button class="fn" onclick="backspace()">←</button>
+    <button class="fn" onclick="toggleSign()">±</button>
+    <button class="op" onclick="inputOp('÷')">÷</button>
+
+    <button onclick="inputNum('7')">7</button>
+    <button onclick="inputNum('8')">8</button>
+    <button onclick="inputNum('9')">9</button>
+    <button class="op" onclick="inputOp('×')">×</button>
+
+    <button onclick="inputNum('4')">4</button>
+    <button onclick="inputNum('5')">5</button>
+    <button onclick="inputNum('6')">6</button>
+    <button class="op" onclick="inputOp('−')">−</button>
+
+    <button onclick="inputNum('1')">1</button>
+    <button onclick="inputNum('2')">2</button>
+    <button onclick="inputNum('3')">3</button>
+    <button class="op" onclick="inputOp('+')">+</button>
+
+    <button class="zero" onclick="inputNum('0')">0</button>
+    <button onclick="inputDot()">.</button>
+    <button class="eq" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<script>
+let current = "0";
+let previous = null;
+let operator = null;
+let justCalculated = false;
+
+const expressionEl = document.getElementById('expression');
+const resultEl = document.getElementById('result');
+
+function updateScreen(){
+  resultEl.textContent = formatNumber(current);
+  expressionEl.textContent = previous !== null
+    ? `${formatNumber(previous)} ${operator}`
+    : '\u00A0';
+}
+
+function formatNumber(numStr){
+  if(numStr === "" ) return "0";
+  const num = Number(numStr);
+  if(!isFinite(num)) return "오류";
+  const parts = numStr.split('.');
+  const intPart = Number(parts[0]).toLocaleString('ko-KR');
+  return parts.length > 1 ? `${intPart}.${parts[1]}` : intPart;
+}
+
+function inputNum(d){
+  if(justCalculated){
+    current = d;
+    justCalculated = false;
+  } else {
+    current = (current === "0") ? d : current + d;
+  }
+  updateScreen();
+}
+
+function inputDot(){
+  if(justCalculated){
+    current = "0.";
+    justCalculated = false;
+  } else if(!current.includes('.')){
+    current += '.';
+  }
+  updateScreen();
+}
+
+function toggleSign(){
+  if(current !== "0"){
+    current = current.startsWith('-') ? current.slice(1) : '-' + current;
+  }
+  updateScreen();
+}
+
+function backspace(){
+  if(justCalculated){
+    clearAll();
+    return;
+  }
+  current = current.length > 1 ? current.slice(0, -1) : "0";
+  updateScreen();
+}
+
+function clearAll(){
+  current = "0";
+  previous = null;
+  operator = null;
+  justCalculated = false;
+  updateScreen();
+}
+
+function inputOp(op){
+  if(operator !== null && !justCalculated){
+    calculate();
+  }
+  previous = current;
+  operator = op;
+  justCalculated = true;
+  updateScreen();
+}
+
+function calculate(){
+  if(operator === null || previous === null) return;
+  const a = parseFloat(previous);
+  const b = parseFloat(current);
+  let res;
+  switch(operator){
+    case '+': res = a + b; break;
+    case '−': res = a - b; break;
+    case '×': res = a * b; break;
+    case '÷': res = b === 0 ? NaN : a / b; break;
+  }
+  current = String(Math.round(res * 1e10) / 1e10);
+  previous = null;
+  operator = null;
+  justCalculated = true;
+  updateScreen();
+}
+
+document.addEventListener('keydown', (e) => {
+  if(e.key >= '0' && e.key <= '9') inputNum(e.key);
+  else if(e.key === '.') inputDot();
+  else if(e.key === '+') inputOp('+');
+  else if(e.key === '-') inputOp('−');
+  else if(e.key === '*') inputOp('×');
+  else if(e.key === '/') { e.preventDefault(); inputOp('÷'); }
+  else if(e.key === 'Enter' || e.key === '=') calculate();
+  else if(e.key === 'Backspace') backspace();
+  else if(e.key === 'Escape') clearAll();
+});
+</script>
+
+</body>
+</html>
